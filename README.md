@@ -1,5 +1,6 @@
-# DarkGap (نسخه‌ی محلی)
-React و Vite، Express، Socket.IO و PostgreSQL. داده‌ها روی خود دستگاه می‌ماند (دیتابیس darkgap و پوشه‌ی uploads).
+# پیام ● payam messenger
+
+پیام یک پیام‌رسان وب با React و Vite، Express، Socket.IO و PostgreSQL است. داده‌ها روی خود دستگاه/سرور باقی می‌مانند (دیتابیس darkgap و پوشه‌ی uploads).
 
 ## اجرا در Termux
     pkg update && pkg install -y nodejs-lts postgresql unzip
