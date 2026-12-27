@@ -1,1 +1,8 @@
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(w=>w[0]?.focus()))})
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.length) await windows[0].focus();
+    else await clients.openWindow('/');
+  })());
+});
