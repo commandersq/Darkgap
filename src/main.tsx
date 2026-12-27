@@ -10,6 +10,63 @@ import { Dialog } from './dialog';
 import Chat from './Chat';
 import './styles.css';
 
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+};
+
+function InstallApp() {
+  const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches
+  );
+
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setDeferred(event as InstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setDeferred(null);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  if (installed || !deferred) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        const prompt = deferred;
+        setDeferred(null);
+        await prompt.prompt();
+        await prompt.userChoice;
+      }}
+      style={{
+        position: 'fixed',
+        top: 'max(12px, env(safe-area-inset-top))',
+        left: 12,
+        zIndex: 60,
+        padding: '10px 16px',
+        borderRadius: 24,
+        color: '#fff',
+        background: '#d7263d',
+        boxShadow: '0 6px 24px #0007',
+        fontWeight: 800
+      }}
+    >
+      دانلود و نصب DarkGap
+    </button>
+  );
+}
+
 function Auth() {
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState('');
@@ -57,5 +114,5 @@ function App() {
   }, []);
   return me ? <Chat key={me} me={me} /> : <Auth />;
 }
-navigator.serviceWorker?.register('/sw.js');
-createRoot(document.getElementById('root')!).render(<><App /><Dialog /></>);
+navigator.serviceWorker?.register('/sw.js').catch(() => {});
+createRoot(document.getElementById('root')!).render(<><App /><InstallApp /><Dialog /></>);
