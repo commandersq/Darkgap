@@ -429,4 +429,4 @@ io.on('connection', s => {
     catch (e) { ack({ error: e instanceof Bad ? e.message : 'خطا در سرور' }); }
   });
 });
-http.listen(3000, '0.0.0.0', () => console.log('DarkGap: http://localhost:3000'));
+http.listen(3000, '0.0.0.0', () => console.log('پیام | Payam Messenger: http://localhost:3000'));
