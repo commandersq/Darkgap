@@ -33,7 +33,7 @@ function Auth() {
   }
   return (
     <form className="auth" onSubmit={submit}>
-      <h1>DarkGap</h1>
+      <h1>پیام</h1>
       <input name="user" placeholder={tr('نام کاربری')} autoComplete="username" dir="ltr" />
       <input name="pass" type="password" placeholder={tr('رمز عبور')} dir="ltr" />
       {signup && <input name="again" type="password" placeholder={tr('تکرار رمز عبور')} dir="ltr" />}
