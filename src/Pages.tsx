@@ -116,15 +116,15 @@ export default function Pages(p: Props) {
   const photo = (f?: File) => f && shrink(f).then(avatar => save({ avatar }), () => setError(tr('عکس خوانده نشد')));
   const picker = <input type="file" accept="image/*" hidden onChange={e => photo(e.target.files?.[0])} />;
   const rows: [string, ReactNode, string, string, string][] = [
-    ['account', <User />, '#2f7dd1', tr('حساب'), tr('نام کاربری، نام و بیو')],
-    ['chat', <MessageCircle />, '#d98a1c', tr('تنظیمات گفتگو'), tr('تم و اندازه متن')],
-    ['privacy', <Lock />, '#2e9d57', tr('حریم خصوصی و امنیت'), tr('آخرین بازدید و رمز')],
-    ['notify', <Bell />, '#d7263d', tr('اعلان‌ها'), tr('صدای پیام')],
-    ['data', <Database />, '#4a6fd8', tr('داده و حافظه'), tr('دانلود رسانه')],
-    ['folders', <Folder />, '#2f9bd1', tr('پوشه‌های گفتگو'), tr('تب‌های لیست')],
-    ['devices', <Laptop />, '#2aa5a0', tr('دستگاه‌ها'), `${devices} ${tr('نشست فعال')}`]];
+    ['account', <User />, '#ffffff', tr('حساب'), tr('نام کاربری، نام و بیو')],
+    ['chat', <MessageCircle />, '#ffffff', tr('تنظیمات گفتگو'), tr('تم و اندازه متن')],
+    ['privacy', <Lock />, '#ffffff', tr('حریم خصوصی و امنیت'), tr('آخرین بازدید و رمز')],
+    ['notify', <Bell />, '#ffffff', tr('اعلان‌ها'), tr('صدای پیام')],
+    ['data', <Database />, '#ffffff', tr('داده و حافظه'), tr('دانلود رسانه')],
+    ['folders', <Folder />, '#ffffff', tr('پوشه‌های گفتگو'), tr('تب‌های لیست')],
+    ['devices', <Laptop />, '#ffffff', tr('دستگاه‌ها'), `${devices} ${tr('نشست فعال')}`]];
 
-  rows.push(['language', <Globe />, '#7a4fd0', tr('زبان'), lang === 'en' ? 'English' : 'فارسی']);
+  rows.push(['language', <Globe />, '#ffffff', tr('زبان'), lang === 'en' ? 'English' : 'فارسی']);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
