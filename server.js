@@ -444,6 +444,5 @@ io.on('connection', s => {
     catch (e) { ack({ error: e instanceof Bad ? e.message : 'خطا در سرور' }); }
   });
 });
-const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 3000);
-http.listen(PORT, HOST, () => console.log(`DarkGap: http://${HOST}:${PORT}`));
+http.listen(PORT, '127.0.0.1', () => console.log(`DarkGap: http://127.0.0.1:${PORT}`));
