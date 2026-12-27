@@ -84,7 +84,7 @@ const ensureSaved = async me => {
 const notify = async chat => {
   for (const m of await q('select user_id from members where chat_id=$1', [chat])) io.to(m.user_id).emit('changed');
 };
-const join = (c, u, r = 'member') => q('insert into members values($1,$2,$3) on conflict do nothing', [c, u, r]);
+const join = (c, u, r = 'member') => q('insert into members(chat_id,user_id,role) values($1,$2,$3) on conflict(chat_id,user_id) do nothing', [c, u, r]);
 const add = async (me, a, file) => {
   await canPost(a.chat, me);
   if (a.reply && !(await q('select 1 from messages where id=$1 and chat_id=$2', [a.reply, a.chat])).length) throw new Bad('پیام پیدا نشد');
@@ -372,6 +372,7 @@ const api = {
     return link(me, id, s.data.token);
   },
   async edit(me, a) {
+    if (typeof a.body !== 'string' || !a.body.trim() || a.body.length > 4000) throw new Bad('متن پیام باید بین ۱ تا ۴۰۰۰ نویسه باشد');
     const [m] = await q('select chat_id from messages where id=$1 and sender=$2 and file_id is null and forwarded is null', [a.id, me]);
     if (!m) throw new Bad('مجاز نیست');
     await canPost(m.chat_id, me);
@@ -406,7 +407,7 @@ const presence = async me => {
   for (const m of await q('select distinct user_id from members where chat_id in (select chat_id from members where user_id=$1)', [me])) io.to(m.user_id).emit('changed');
 };
 const hits = new Map();
-setInterval(() => hits.clear(), 10000);
+setInterval(() => hits.clear(), 60000);
 io.on('connection', s => {
   s.join('s:' + s.data.sid);
   ensureSaved(s.data.me).then(() => official(q, s.data.me)).then(() => s.emit('changed')).catch(e => console.error(e.message));
