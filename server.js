@@ -10,6 +10,7 @@ pg.types.setTypeParser(20, Number);
 import bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID, createHash } from 'crypto';
 import { readFile, writeFile, unlink, mkdir } from 'fs/promises';
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'fs';
 
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL || 'postgresql://localhost/darkgap' });
@@ -81,8 +82,21 @@ const ensureSaved = async me => {
   const [c] = await q("insert into chats(kind,pair) values('saved',$1) on conflict(pair) do update set pair=excluded.pair returning id", [me + ',' + me]);
   await q("insert into members(chat_id,user_id,role) values($1,$2,'owner') on conflict(chat_id,user_id) do update set closed=false, archived=false", [c.id, me]);
 };
-const notify = async chat => {
-  for (const m of await q('select user_id from members where chat_id=$1', [chat])) io.to(m.user_id).emit('changed');
+let localNoticeId = 1000;
+const notify = async (chat, sender = null, isMessage = false) => {
+  const members = await q(`select m.user_id from members m
+    where m.chat_id=$1 and exists(select 1 from sessions s where s.user_id=m.user_id and s.expires>now())`, [chat]);
+  for (const m of members) {
+    io.to(m.user_id).emit('changed');
+    if (isMessage && m.user_id !== sender && !io.sockets.adapter.rooms.has(m.user_id)
+      && process.env.DARKGAP_TERMUX_NOTIFICATIONS !== '0') {
+      const notice = spawn('termux-notification', [
+        '--title', 'DarkGap', '--content', 'پیام جدید دریافت شد',
+        '--id', String(++localNoticeId), '--priority', 'high'
+      ], { stdio: 'ignore' });
+      notice.on('error', () => {});
+    }
+  }
 };
 const join = (c, u, r = 'member') => q('insert into members(chat_id,user_id,role) values($1,$2,$3) on conflict(chat_id,user_id) do nothing', [c, u, r]);
 const add = async (me, a, file) => {
@@ -91,7 +105,7 @@ const add = async (me, a, file) => {
   await q('insert into messages(chat_id,sender,body,reply_to,file_id,file_name,album,size,duration) values($1,$2,$3,$4,$5,$6,$7,$8,$9)',
     [a.chat, me, a.body, a.reply || null, file, file ? a.name : null, a.album || null, a.size ?? null, a.duration ?? null]);
   await q('update members set closed=false where chat_id=$1', [a.chat]);
-  await notify(a.chat);
+  await notify(a.chat, me, true);
 };
 
 const wipe = async chat => {
@@ -430,4 +444,6 @@ io.on('connection', s => {
     catch (e) { ack({ error: e instanceof Bad ? e.message : 'خطا در سرور' }); }
   });
 });
-http.listen(3000, '0.0.0.0', () => console.log('DarkGap: http://localhost:3000'));
+const HOST = process.env.HOST || '127.0.0.1';
+const PORT = Number(process.env.PORT || 3000);
+http.listen(PORT, HOST, () => console.log(`DarkGap: http://${HOST}:${PORT}`));
