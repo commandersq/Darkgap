@@ -27,6 +27,6 @@ export async function official(q, me) {
     m as (insert into members(chat_id,user_id) select c.id, x from c, unnest(array[$1,$2]::uuid[]) x on conflict do nothing)
     insert into messages(chat_id,sender,body) select c.id, $2,
       'سلام ' || u.name || '، به DarkGap خوش آمدی! 🎉' || E'\\n' || 'حساب @' || u.username || ' با موفقیت ساخته شد. تبریک!' || E'\\n' ||
-      'اینجا چت خصوصی، گروه، کانال، پیام‌های ذخیره‌شده و ارسال فایل داری.' || E'\\n' || 'کانال رسمی ما: @${CHANNEL}' from c, u`,
-    [me, bot.id, [me, bot.id].sort().join()]);
+      'اینجا چت خصوصی، گروه، کانال، پیام‌های ذخیره‌شده و ارسال فایل داری.' || E'\\n' || 'کانال رسمی ما: @' || $4 from c, u`,
+    [me, bot.id, [me, bot.id].sort().join(), CHANNEL]);
 }

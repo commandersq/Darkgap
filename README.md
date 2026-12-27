@@ -1,28 +1,62 @@
-# DarkGap (نسخه‌ی محلی)
-React و Vite، Express، Socket.IO و PostgreSQL. داده‌ها روی خود دستگاه می‌ماند (دیتابیس darkgap و پوشه‌ی uploads).
+# DarkGap — میزبانی کاملاً محلی روی گوشی
 
-## اجرا در Termux
-    pkg update && pkg install -y nodejs-lts postgresql unzip
-    initdb $PREFIX/var/lib/postgresql          # فقط بار اول
-    pg_ctl -D $PREFIX/var/lib/postgresql start
-    createdb darkgap                           # فقط بار اول
-    cd ~/DarkGapLocal && npm install && npm start
-مرورگر: http://localhost:3000 . جدول‌ها خودکار ساخته می‌شوند.
-اتصال HTTP رمزنگاری ندارد؛ فقط روی Wi-Fi مطمئن استفاده کنید.
+DarkGap با React/Vite، Node.js/Express، Socket.IO و PostgreSQL اجرا می‌شود. در این حالت، فرانت‌اند، بک‌اند، دیتابیس و فایل‌های آپلودشده روی همان گوشی هستند و سرور فقط روی `127.0.0.1` گوش می‌دهد؛ از دستگاه‌های دیگر شبکه قابل دسترسی نیست.
 
-## فایل‌ها
-هر فایل تا ۲ گیگابایت، هر کاربر تا ۵ گیگابایت. تست: `npm test` (تست فایل‌های بزرگ: `BIG=1 npm test`، حدود ۲ گیگابایت فضای خالی).
-آپلود نیمه‌تمام تا ۲۴ ساعت نگه داشته می‌شود؛ برای ادامه همان فایل را دوباره انتخاب کنید.
+## نصب و اجرای اولیه در Termux
 
-## Nginx (اختیاری)
-    location / {
-      proxy_pass http://127.0.0.1:3000;
-      client_max_body_size 5m;
-      proxy_request_buffering off;
-      proxy_http_version 1.1;
-      proxy_set_header Upgrade $http_upgrade;
-      proxy_set_header Connection "upgrade";
-      proxy_set_header Host $host;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    }
-و برنامه را با `TRUST_PROXY=loopback` اجرا کنید.
+این مراحل فقط برای راه‌اندازی اولیه هستند:
+
+```bash
+pkg update
+pkg install -y nodejs-lts postgresql unzip
+initdb $PREFIX/var/lib/postgresql
+pg_ctl -D $PREFIX/var/lib/postgresql start
+createdb darkgap
+cd ~/DarkGapLocal
+npm install
+npm start
+```
+
+سپس در مرورگر همان گوشی باز کن:
+
+`http://127.0.0.1:3000`
+
+در دفعات بعد، فقط PostgreSQL را در صورت خاموش بودن اجرا کن و سپس:
+
+```bash
+cd ~/DarkGapLocal
+pg_ctl -D $PREFIX/var/lib/postgresql status || pg_ctl -D $PREFIX/var/lib/postgresql start
+npm start
+```
+
+## اعلان‌ها
+
+- اعلان داخل مرورگر وقتی صفحه در پس‌زمینه است، با اجازه‌ی اعلان مرورگر کار می‌کند.
+- برای اعلان اندروید وقتی خود سایت بسته است، سرور محلی باید همچنان در Termux اجرا باشد.
+- برای این حالت، اپ همراه **Termux:API** را از همان منبعی که Termux را نصب کرده‌ای نصب کن، سپس داخل Termux اجرا کن:
+
+```bash
+pkg install termux-api
+termux-notification --title "DarkGap" --content "آزمایش اعلان"
+```
+
+اگر فرمان آزمایشی اعلان اندروید را نشان داد، اعلان پیام‌های جدید نیز از سمت سرور محلی فعال می‌شود. برای غیرفعال‌کردن اعلان‌های Termux هنگام اجرا:
+
+```bash
+DARKGAP_TERMUX_NOTIFICATIONS=0 npm start
+```
+
+**محدودیت مهم:** اگر Termux یا سرور متوقف شود، اعلان محلی هم اجرا نمی‌شود. اندروید ممکن است اجرای پس‌زمینه را محدود کند؛ مجوز اعلان و تنظیمات باتری Termux و Termux:API را بررسی کن. اعلان مرورگر به‌تنهایی تضمین‌کننده‌ی دریافت پیام پس از بسته‌شدن کامل سایت نیست.
+
+## نگهداری داده‌ها
+
+- دیتابیس PostgreSQL با نام `darkgap` و پوشه‌ی `uploads` داده‌های اصلی را نگه می‌دارند.
+- اجرای برنامه به‌صورت خودکار جدول‌های لازم را ایجاد/به‌روزرسانی می‌کند.
+- برای نصب مجدد یا به‌روزرسانی، دیتابیس را حذف نکن و `initdb` یا `createdb` را دوباره اجرا نکن.
+- از دیتابیس و پوشه‌ی `uploads` نسخه‌ی پشتیبان جداگانه بگیر.
+
+## تست
+
+```bash
+npm test
+```

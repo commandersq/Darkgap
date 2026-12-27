@@ -68,7 +68,8 @@ export default function Chat({ me }: { me: string }) {
       g.gain.value = 0.05; o.frequency.value = 740; o.connect(g).connect(a.destination);
       o.start(); o.stop(a.currentTime + 0.12); o.onended = () => a.close();
     } catch {}
-    if (unread.current >= 0 && n > unread.current && document.hidden && !pref('sound') && window.Notification?.permission === 'granted')
+    if (unread.current >= 0 && n > unread.current && document.hidden
+      && pref('browserNotify') === 'on' && window.Notification?.permission === 'granted')
       navigator.serviceWorker?.ready.then(w => w.showNotification('DarkGap', { body: tr('پیام تازه دارید'), tag: 'dg' }));
     if (rooms.length) unread.current = n;
   }, [rooms]);
