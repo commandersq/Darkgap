@@ -147,7 +147,25 @@ export default function Pages(p: Props) {
         {sub === 'language' && [['en', 'English'], ['fa', 'فارسی']].map(([k, label]) => <div key={k}>{sw(label, lang === k, () => { localStorage.setItem('lang', k); location.reload(); })}</div>)}
         {sub === 'chat' && <>{sw(tr('حالت شب'), !p.light, p.toggle)}<label className="row">{tr('اندازه متن')} <input type="range" min="13" max="19" value={p.size} onChange={e => p.setSize(+e.target.value)} /></label></>}
         {sub === 'privacy' && <>{sw(tr('نمایش آخرین بازدید و آنلاین'), !me.hide, () => save({ hide: !me.hide }))}<button className="row" onClick={p.password}>{tr('تغییر رمز عبور')}</button></>}
-        {sub === 'notify' && sw(tr('صدای پیام تازه'), !pref('sound'), () => toggle('sound'))}
+        {sub === 'notify' && <>
+          {sw(tr('صدای پیام تازه'), !pref('sound'), () => toggle('sound'))}
+          {sw(tr('اعلان مرورگر در پس‌زمینه'), pref('browserNotify') === 'on', () => {
+            if (pref('browserNotify') === 'on') {
+              localStorage.setItem('browserNotify', 'off');
+              refresh(n => n + 1);
+              return;
+            }
+            if (!('Notification' in window)) {
+              setError(tr('مرورگر از اعلان پشتیبانی نمی‌کند'));
+              return;
+            }
+            Notification.requestPermission().then(permission => {
+              localStorage.setItem('browserNotify', permission === 'granted' ? 'on' : 'off');
+              refresh(n => n + 1);
+            });
+          })}
+          <p className="note">{tr('برای اعلان پس از بسته‌شدن سایت، Termux و Termux:API باید فعال باشند.')}</p>
+        </>}
         {sub === 'data' && <>{sw(tr('دانلود خودکار رسانه'), !pref('manual'), () => toggle('manual'))}<p className="note">{files.n} {tr('فایل')} · {tr('مصرف‌شده')}: {mb(files.used)} · {tr('باقی‌مانده')}: {mb(files.quota - files.used)}<progress value={files.used} max={files.quota} /></p></>}
         {sub === 'folders' && [['dm', tr('تب خصوصی')], ['group', tr('تب گروه')], ['channel', tr('تب کانال')]].map(([k, t]) => <div key={k}>{sw(t, !list('tabs').includes(k), () => toggle('tabs', k))}</div>)}
         {sub === 'devices' && <Devices />}
